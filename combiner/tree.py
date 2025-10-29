@@ -13,12 +13,14 @@ def _is_hidden(name):
     return name.startswith(".")
 
 
-def _filter_names(names, patterns, include_hidden):
+def _filter_names(names, patterns, include_hidden, auto_file_excludes):
     """
-    Filter a list of names by hidden and glob patterns.
+    Filter a list of names by hidden, glob patterns, and automatic file excludes.
     """
     result = []
     for n in names:
+        if n in auto_file_excludes:
+            continue
         if not include_hidden and _is_hidden(n):
             continue
         skip = False
@@ -42,9 +44,13 @@ def _scandir_children(path, cfg):
     """
     Return (dirs, files) at path after applying filters.
     """
-    include_hidden = cfg["tree"]["include_hidden"]
+    include_hidden = bool(cfg["tree"]["include_hidden"])
     exclude_dirs = set(cfg["tree"]["exclude_dirs"] or [])
     exclude_files = cfg["tree"]["exclude_files"] or []
+
+    # Always exclude the configured output file and combiner.toml from the tree.
+    auto_file_excludes = set(x for x in [cfg["combine"]["output_file"], "combiner.toml"] if x)
+
     dirs = []
     files = []
     try:
@@ -58,19 +64,12 @@ def _scandir_children(path, cfg):
                         continue
                     dirs.append(name)
                 else:
-                    if not include_hidden and _is_hidden(name):
-                        continue
-                    skip = False
-                    for pat in exclude_files:
-                        if fnmatch.fnmatch(name, pat):
-                            skip = True
-                            break
-                    if not skip:
-                        files.append(name)
+                    files.append(name)
     except OSError:
         return [], []
-    dirs = _sorted_casefold(dirs)
-    files = _sorted_casefold(files)
+
+    dirs = _sorted_casefold(_filter_names(dirs, [], include_hidden, set()))
+    files = _sorted_casefold(_filter_names(files, exclude_files, include_hidden, auto_file_excludes))
     return dirs, files
 
 

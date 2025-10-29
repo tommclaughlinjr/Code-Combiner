@@ -13,7 +13,9 @@ from ast import parse, walk, Module, FunctionDef, AsyncFunctionDef, ClassDef, Ex
 from combiner.config import load_effective_config
 from combiner.gitignore import build_ignore_matcher
 from combiner.pysig import render_python_signatures
-from combiner.utils import is_binary_bytes, normalize_posix, iter_files_deterministic
+from combiner.utils import is_binary_bytes
+from combiner.utils import normalize_posix
+from combiner.utils import iter_files_deterministic
 
 
 def write_snapshot(root):
@@ -44,6 +46,11 @@ def combine_into_stream(root, out, cfg):
     include_hidden = bool(cfg.get("tree", {}).get("include_hidden", True))
     exclude_dirs = list(cfg.get("tree", {}).get("exclude_dirs", []))
     exclude_files = list(cfg.get("tree", {}).get("exclude_files", []))
+
+    # Always exclude the configured output file and the project config from the snapshot.
+    auto_excludes = set(x for x in [combine_cfg.get("output_file", ""), "combiner.toml"] if x)
+    exclude_files = list(set(exclude_files).union(auto_excludes))
+
     ignore_matcher = build_ignore_matcher(root)
 
     files_included = 0
