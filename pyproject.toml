@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "combiner"
+version = "0.4.0"
+description = "Combine project files into a single snapshot (tree + code) using a local TOML config."
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+  "tomli; python_version<'3.11'",
+  "pathspec>=0.12.1"
+]
+
+# Ensure setuptools finds and includes the package.
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["combiner*"]
+exclude = []
+namespaces = false
