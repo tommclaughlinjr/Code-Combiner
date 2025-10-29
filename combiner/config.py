@@ -25,7 +25,8 @@ strip_docstrings = false
 output_file = "combined_code.txt"
 
 # Extensions included when a path is handled in FULL mode.
-include_exts = [".py", ".md", ".toml", ".yaml", ".yml", ".json", ".js", ".ts", ".tsx", ".css", ".html", ".txt", ".sh", ".cfg", ".ini"]
+include_exts = [".py", ".md", ".toml", ".yaml", ".yml", ".json", ".js", 
+                ".ts", ".tsx", ".css", ".html", ".txt", ".sh", ".cfg", ".ini"]
 
 # Skip likely-binary files (heuristic).
 skip_binary = true

@@ -1,0 +1,45 @@
+# combiner.toml
+
+[common]
+# When true, remove Python docstrings in FULL mode output.
+strip_docstrings = false
+
+[combine]
+# Output file written in the current working directory.
+output_file = "combined_code.txt"
+
+# Extensions included when a path is handled in FULL mode.
+include_exts = [".py", ".md", ".toml", ".yaml", ".yml", ".json", ".js", 
+                ".ts", ".tsx", ".css", ".html", ".txt", ".sh", ".cfg", ".ini"]
+
+# Skip likely-binary files (heuristic).
+skip_binary = true
+
+# Ordered, deepest-prefix-wins rules for handling paths.
+# Path is a POSIX-style prefix relative to project root.
+# Modes:
+#   full          → include file content (subject to include_exts)
+#   py_signatures → outline of Python classes/functions for .py
+#   skip          → skip everything under this prefix
+# Uncomment and edit as needed:
+# [[combine.rules]]
+# path = "src"
+# mode = "full"
+#
+# [[combine.rules]]
+# path = "services"
+# mode = "py_signatures"
+#
+# [[combine.rules]]
+# path = "legacy"
+# mode = "skip"
+
+[tree]
+# Tree rendering is independent of .gitignore.
+enabled = true
+include_hidden = true
+follow_symlinks = false
+max_depth = 0
+show_counts = false
+exclude_dirs = [".git", ".venv", "node_modules", "__pycache__", "dist", "build"]
+exclude_files = ["*.pyc", "*.pyo", "*.swp", "*.tmp", "*.log"]
